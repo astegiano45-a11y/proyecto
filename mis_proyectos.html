@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis Proyectos 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface2: #EFECE6;
+    --border: #E0DACE;
+    --text: #1A1814;
+    --text2: #7A7468;
+    --text3: #ADA99F;
+    --green: #2D6A4F;
+    --green-bg: #D8F3DC;
+    --amber: #92400E;
+    --amber-bg: #FEF3C7;
+    --blue: #1E40AF;
+    --blue-bg: #DBEAFE;
+    --accent: #C84B31;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--text);
+    color: #fff;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .topbar-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    opacity: 0.6;
+  }
+  .topbar-stats {
+    display: flex;
+    gap: 24px;
+  }
+  .topbar-stat { text-align: right; }
+  .topbar-stat-val { font-size: 20px; font-weight: 600; }
+  .topbar-stat-lbl { font-size: 11px; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* MAIN */
+  .main { max-width: 780px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* SUMMARY STRIP */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .summary-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+  .summary-value { font-size: 28px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+
+  /* OVERALL PROGRESS */
+  .overall-bar-wrap { margin-bottom: 32px; }
+  .overall-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .overall-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .overall-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+
+  /* PROJECT CARDS */
+  .project { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; transition: box-shadow 0.15s; }
+  .project:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .project-header { display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; user-select: none; }
+  .proj-emoji { font-size: 24px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; flex-shrink: 0; }
+  .proj-info { flex: 1; min-width: 0; }
+  .proj-name { font-size: 15px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj-sub { font-size: 12px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .mini-bar-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .mini-bar { width: 90px; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+  .mini-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
+  .chevron { font-size: 18px; color: var(--text3); transition: transform 0.2s; line-height: 1; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* TASKS */
+  .task-body { display: none; border-top: 1px solid var(--border); padding: 0 20px 16px; }
+  .task-body.open { display: block; }
+  .task-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); padding: 14px 0 8px; }
+  .task-item { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--bg); }
+  .task-item:last-of-type { border-bottom: none; }
+  .checkbox { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border); flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.15s; background: var(--surface); }
+  .checkbox:hover { border-color: var(--accent); }
+  .checkbox.done { background: var(--green); border-color: var(--green); }
+  .checkbox.done::after { content: '✓'; color: white; font-size: 12px; font-weight: 600; }
+  .task-text { font-size: 14px; color: var(--text); line-height: 1.5; flex: 1; }
+  .task-text.done { text-decoration: line-through; color: var(--text3); }
+  .task-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bg); }
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text2); cursor: pointer; transition: all 0.12s; }
+  .btn:hover { background: var(--surface2); color: var(--text); border-color: var(--text3); }
+  .btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn.primary:hover { background: #333; }
+
+  /* NOTES */
+  .notes-area { width: 100%; margin-top: 8px; padding: 8px 10px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; resize: vertical; min-height: 64px; outline: none; }
+  .notes-area:focus { border-color: var(--text3); }
+  .notes-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 12px; margin-bottom: 4px; display: block; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 24px; font-size: 12px; color: var(--text3); }
+  .footer span { font-family: 'DM Mono', monospace; }
+
+  @media (max-width: 540px) {
+    .topbar { padding: 12px 16px; }
+    .topbar-stats { gap: 14px; }
+    .topbar-stat-val { font-size: 16px; }
+    .main { padding: 20px 14px 60px; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .mini-bar { width: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Mis proyectos</div>
+    <div class="topbar-date" id="fecha-top"></div>
+  </div>
+  <div class="topbar-stats">
+    <div class="topbar-stat">
+      <div class="topbar-stat-val" id="top-done">0</div>
+      <div class="topbar-stat-lbl">hechas hoy</div>
+    </div>
+    <div class="topbar-stat">
+      <div class="topbar-stat-val" id="top-pct">0%</div>
+      <div class="topbar-stat-lbl">progreso</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="summary">
+    <div class="summary-card"><div class="summary-label">Proyectos</div><div class="summary-value">7</div></div>
+    <div class="summary-card"><div class="summary-label">En curso</div><div class="summary-value" id="s-active">7</div></div>
+    <div class="summary-card"><div class="summary-label">Tareas totales</div><div class="summary-value" id="s-total">0</div></div>
+    <div class="summary-card"><div class="summary-label">Completadas</div><div class="summary-value" id="s-done">0</div></div>
+  </div>
+
+  <div class="overall-bar-wrap">
+    <div class="overall-label"><span>Progreso general</span><span id="overall-pct-lbl">0%</span></div>
+    <div class="overall-bar"><div class="overall-fill" id="overall-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="projects-list"></div>
+</div>
+
+<div class="footer">Guardado localmente · <span id="fecha-footer"></span></div>
+
+<script>
+const PROJECTS = [
+  {
+    id:'boda', emoji:'💍', bg:'#FFF0F3',
+    name:'App invitación de boda',
+    sub:'Casi finalizada · Guardada en Proyecto Claude',
+    base:80,
+    tasks:[
+      'Revisar diseño final de la app',
+      'Agregar últimos detalles visuales',
+      'Probar en celular (iPhone y Android)',
+      'Compartir link con los novios para aprobación',
+      'Publicar o entregar versión final'
+    ]
+  },
+  {
+    id:'perros', emoji:'🐕', bg:'#F0FFF4',
+    name:'App comunidad — perros callejeros',
+    sub:'Registro y mapa de perros en la ciudad',
+    base:10,
+    tasks:[
+      'Definir funciones principales (registrar, buscar, reportar)',
+      'Hacer boceto de pantallas (wireframe)',
+      'Decidir tecnología: web app o app móvil',
+      'Crear base de datos con foto, zona y estado',
+      'Diseñar mapa con puntos de avistamiento',
+      'Probar con usuarios de la comunidad'
+    ]
+  },
+  {
+    id:'trabajo', emoji:'💼', bg:'#EFF6FF',
+    name:'Búsqueda de trabajo',
+    sub:'Estrategia + CV + contactos · En proceso',
+    base:20,
+    tasks:[
+      'Revisar y mejorar el Excel de empresas y contactos',
+      'Actualizar CV con últimos proyectos',
+      'Redactar carta de presentación personalizable',
+      'Enviar 3 CVs esta semana',
+      'Hacer seguimiento de respuestas recibidas',
+      'Conectar con 2 contactos por LinkedIn esta semana'
+    ]
+  },
+  {
+    id:'dieta', emoji:'🥗', bg:'#F0FFF0',
+    name:'Dieta y salud',
+    sub:'Plan de mi hermana nutricionista · Organizar por día',
+    base:15,
+    tasks:[
+      'Transcribir recomendaciones y tips de mi hermana',
+      'Organizar las comidas por día de la semana',
+      'Crear calendario semanal de comidas',
+      'Definir estrategia de meal prep (cocinar en lotes)',
+      'Hacer lista de compras semanal modelo',
+      'Revisar progreso cada domingo'
+    ]
+  },
+  {
+    id:'parrilla', emoji:'🔥', bg:'#FFFBEB',
+    name:'Diseño parrilla de jardín',
+    sub:'SketchUp · Planos y proceso de construcción',
+    base:25,
+    tasks:[
+      'Cargar imagen de referencia en SketchUp',
+      'Hacer modelo 3D básico de la parrilla',
+      'Generar planos con medidas (planta, frente, lateral)',
+      'Listar materiales necesarios',
+      'Definir etapas de construcción paso a paso',
+      'Estimar presupuesto de materiales'
+    ]
+  },
+  {
+    id:'parada', emoji:'🚌', bg:'#F5F3FF',
+    name:'Diseño parada de colectivo',
+    sub:'SketchUp · Diseño climático para Río Grande',
+    base:15,
+    tasks:[
+      'Cargar imagen de referencia en SketchUp',
+      'Modelar estructura resistente al viento y frío',
+      'Generar planos con medidas y detalles constructivos',
+      'Definir materiales para el clima de Tierra del Fuego',
+      'Crear proceso de construcción paso a paso',
+      'Preparar presentación o propuesta del proyecto'
+    ]
+  },
+  {
+    id:'curso', emoji:'📚', bg:'#FFF7F0',
+    name:'Curso de presupuesto y otros',
+    sub:'Videos grabados · Resumir para avanzar rápido',
+    base:5,
+    tasks:[
+      'Listar todos los cursos pendientes con duración',
+      'Dividir cada curso en temas o módulos',
+      'Ver 30 min y tomar notas clave del curso de presupuesto',
+      'Pedirle a Claude que resuma cada tema del video',
+      'Avanzar un módulo por día sin ver el video completo',
+      'Marcar curso como terminado al completar todos los módulos'
+    ]
+  }
+];
+
+// State with localStorage persistence
+let state = {};
+const STORAGE_KEY = 'proyectos_state_v1';
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) { state = JSON.parse(saved); }
+  } catch(e) {}
+  PROJECTS.forEach(p => {
+    if (!state[p.id]) {
+      state[p.id] = { checked: new Array(p.tasks.length).fill(false), expanded: false, notes: '' };
+    }
+  });
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function getProgress(p) {
+  const done = state[p.id].checked.filter(Boolean).length;
+  return Math.min(100, Math.round(p.base + (done / p.tasks.length) * (100 - p.base)));
+}
+
+function getBarColor(pct) {
+  if (pct >= 70) return '#2D6A4F';
+  if (pct >= 40) return '#D97706';
+  return '#3B82F6';
+}
+
+function formatDate(d) {
+  const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${days[d.getDay()]} ${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function updateStats() {
+  let totalDone = 0, totalTasks = 0;
+  PROJECTS.forEach(p => {
+    totalTasks += p.tasks.length;
+    totalDone += state[p.id].checked.filter(Boolean).length;
+  });
+  const pct = totalTasks ? Math.round((totalDone / totalTasks) * 100) : 0;
+  document.getElementById('s-total').textContent = totalTasks;
+  document.getElementById('s-done').textContent = totalDone;
+  document.getElementById('top-done').textContent = totalDone;
+  document.getElementById('top-pct').textContent = pct + '%';
+  document.getElementById('overall-pct-lbl').textContent = pct + '%';
+  document.getElementById('overall-fill').style.width = pct + '%';
+}
+
+function renderAll() {
+  const list = document.getElementById('projects-list');
+  list.innerHTML = '';
+  PROJECTS.forEach(p => renderProject(p, list));
+  updateStats();
+}
+
+function renderProject(p, container) {
+  const s = state[p.id];
+  const pct = getProgress(p);
+  const color = getBarColor(pct);
+  const div = document.createElement('div');
+  div.className = 'project';
+  div.id = 'proj-' + p.id;
+
+  const doneTasks = s.checked.filter(Boolean).length;
+
+  div.innerHTML = `
+    <div class="project-header" id="hdr-${p.id}">
+      <div class="proj-emoji" style="background:${p.bg}">${p.emoji}</div>
+      <div class="proj-info">
+        <div class="proj-name">${p.name}</div>
+        <div class="proj-sub">${doneTasks}/${p.tasks.length} tareas · ${p.sub}</div>
+      </div>
+      <div class="proj-right">
+        <div class="mini-bar-wrap">
+          <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${color}"></div></div>
+          <div class="mini-pct">${pct}%</div>
+        </div>
+        <div class="chevron${s.expanded?' open':''}">&#8964;</div>
+      </div>
+    </div>
+    <div class="task-body${s.expanded?' open':''}" id="body-${p.id}">
+      <div class="task-section-title">Próximas acciones</div>
+      ${p.tasks.map((t,i) => `
+        <div class="task-item" id="task-${p.id}-${i}">
+          <div class="checkbox${s.checked[i]?' done':''}" data-pid="${p.id}" data-idx="${i}"></div>
+          <span class="task-text${s.checked[i]?' done':''}">${t}</span>
+        </div>
+      `).join('')}
+      <label class="notes-label">Mis notas</label>
+      <textarea class="notes-area" id="notes-${p.id}" placeholder="Anotá ideas, avances, pendientes...">${s.notes||''}</textarea>
+      <div class="task-actions">
+        <button class="btn" onclick="resetProject('${p.id}')">Reiniciar tareas</button>
+      </div>
+    </div>
+  `;
+
+  container.appendChild(div);
+
+  div.querySelector('#hdr-' + p.id).addEventListener('click', () => {
+    state[p.id].expanded = !state[p.id].expanded;
+    saveState();
+    renderAll();
+  });
+
+  div.querySelectorAll('.checkbox').forEach(cb => {
+    cb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const i = parseInt(cb.dataset.idx);
+      state[p.id].checked[i] = !state[p.id].checked[i];
+      saveState();
+      renderAll();
+    });
+  });
+
+  const ta = div.querySelector('#notes-' + p.id);
+  ta.addEventListener('input', () => {
+    state[p.id].notes = ta.value;
+    saveState();
+  });
+}
+
+function resetProject(id) {
+  if (confirm('¿Reiniciar todas las tareas de este proyecto?')) {
+    state[id].checked = new Array(PROJECTS.find(p=>p.id===id).tasks.length).fill(false);
+    saveState();
+    renderAll();
+  }
+}
+
+// Init
+const now = new Date();
+const dateStr = formatDate(now);
+document.getElementById('fecha-top').textContent = dateStr;
+document.getElementById('fecha-footer').textContent = dateStr;
+
+loadState();
+renderAll();
+</script>
+</body>
+</html>
